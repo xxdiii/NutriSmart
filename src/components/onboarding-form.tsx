@@ -47,6 +47,18 @@ interface OnboardingFormProps {
   onSubmit: (data: UserProfile) => void;
 }
 
+const personalDetailsFields: (keyof UserProfile)[] = ['age', 'sex', 'weightKg', 'heightCm'];
+const lifestyleFields: (keyof UserProfile)[] = ['activityLevel', 'region'];
+const healthProfileFields: (keyof UserProfile)[] = ['allergies', 'intolerances', 'diagnosedConditions', 'medications'];
+const goalsFields: (keyof UserProfile)[] = ['dietaryGoal', 'targetRateKgPerWeek'];
+
+const stepFields = [
+    personalDetailsFields,
+    lifestyleFields,
+    healthProfileFields,
+    goalsFields,
+]
+
 export function OnboardingForm({ onSubmit }: OnboardingFormProps) {
   const [step, setStep] = useState(0);
   const form = useForm<UserProfile>({
@@ -76,7 +88,13 @@ export function OnboardingForm({ onSubmit }: OnboardingFormProps) {
 
   const CurrentStepComponent = steps[step].component;
 
-  const nextStep = () => setStep(prev => Math.min(prev + 1, steps.length - 1));
+  const nextStep = async () => {
+    const fieldsToValidate = stepFields[step];
+    const isValid = await form.trigger(fieldsToValidate);
+    if (isValid) {
+      setStep(prev => Math.min(prev + 1, steps.length - 1));
+    }
+  };
   const prevStep = () => setStep(prev => Math.max(prev - 1, 0));
 
   return (
