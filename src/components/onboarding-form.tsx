@@ -45,6 +45,8 @@ const MealPlanInputSchema = z.object({
 
 interface OnboardingFormProps {
   onSubmit: (data: UserProfile) => void;
+  initialValues?: UserProfile;
+  isEditing?: boolean;
 }
 
 const personalDetailsFields: (keyof UserProfile)[] = ['age', 'sex', 'weightKg', 'heightCm'];
@@ -59,11 +61,11 @@ const stepFields = [
     goalsFields,
 ]
 
-export function OnboardingForm({ onSubmit }: OnboardingFormProps) {
+export function OnboardingForm({ onSubmit, initialValues, isEditing = false }: OnboardingFormProps) {
   const [step, setStep] = useState(0);
   const form = useForm<UserProfile>({
     resolver: zodResolver(MealPlanInputSchema),
-    defaultValues: {
+    defaultValues: initialValues || {
       age: 30,
       sex: 'male',
       weightKg: 70,
@@ -90,15 +92,23 @@ export function OnboardingForm({ onSubmit }: OnboardingFormProps) {
 
   const nextStep = async () => {
     const fieldsToValidate = stepFields[step];
-    const isValid = await form.trigger(fieldsToValidate);
+    const isValid = await form.trigger(fieldsToValidate as any);
     if (isValid) {
       setStep(prev => Math.min(prev + 1, steps.length - 1));
     }
   };
   const prevStep = () => setStep(prev => Math.max(prev - 1, 0));
 
+  const handleFinalSubmit = async (data: UserProfile) => {
+    const isValid = await form.trigger();
+    if(isValid) {
+        onSubmit(data);
+    }
+  }
+
   return (
     <Card className="border-none shadow-none bg-transparent">
+     {!isEditing && (
       <CardHeader>
         <div className="flex justify-center mb-4">
           {steps.map((s, index) => (
@@ -137,22 +147,40 @@ export function OnboardingForm({ onSubmit }: OnboardingFormProps) {
           Let's get to know you better to create your perfect plan.
         </CardDescription>
       </CardHeader>
+     )}
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            <CurrentStepComponent form={form} />
-            <div className="flex justify-between">
-              <Button type="button" variant="outline" onClick={prevStep} disabled={step === 0}>
-                <ChevronLeft /> Previous
-              </Button>
-              {step < steps.length - 1 ? (
-                <Button type="button" onClick={nextStep}>
-                  Next <ChevronRight />
+          <form onSubmit={form.handleSubmit(handleFinalSubmit)} className="space-y-8">
+            {isEditing ? (
+              <>
+                <PersonalDetailsStep form={form} />
+                <LifestyleStep form={form} />
+                <HealthProfileStep form={form} />
+                <GoalsStep form={form} />
+              </>
+            ) : (
+              <CurrentStepComponent form={form} />
+            )}
+            
+            {!isEditing && (
+              <div className="flex justify-between">
+                <Button type="button" variant="outline" onClick={prevStep} disabled={step === 0}>
+                  <ChevronLeft /> Previous
                 </Button>
-              ) : (
-                <Button type="submit">Generate My Plan</Button>
-              )}
-            </div>
+                {step < steps.length - 1 ? (
+                  <Button type="button" onClick={nextStep}>
+                    Next <ChevronRight />
+                  </Button>
+                ) : (
+                  <Button type="submit">Generate My Plan</Button>
+                )}
+              </div>
+            )}
+             {isEditing && (
+                <div className="flex justify-end">
+                    <Button type="submit">Update Profile</Button>
+                </div>
+            )}
           </form>
         </Form>
       </CardContent>

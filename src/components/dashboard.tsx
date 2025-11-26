@@ -28,6 +28,7 @@ import {
 } from '@/components/ui/sidebar';
 import type { UserProfile } from '@/lib/types';
 import { CalendarDays, LineChart, LogOut, Settings, ShoppingCart, User } from 'lucide-react';
+import { OnboardingForm } from './onboarding-form';
 
 interface DashboardProps {
   userProfile: UserProfile;
@@ -36,12 +37,6 @@ interface DashboardProps {
 
 export function Dashboard({ userProfile, mealPlan }: DashboardProps) {
   const [activeView, setActiveView] = useState('mealPlan');
-  const getInitials = (name: string) => {
-    return name
-      .split(' ')
-      .map(n => n[0])
-      .join('');
-  };
 
   return (
     <SidebarProvider>
@@ -91,6 +86,8 @@ export function Dashboard({ userProfile, mealPlan }: DashboardProps) {
             {activeView === 'mealPlan' && 'Your Weekly Meal Plan'}
             {activeView === 'shoppingList' && 'Your Shopping List'}
             {activeView === 'progress' && 'Your Progress'}
+            {activeView === 'profile' && 'Your Profile'}
+            {activeView === 'settings' && 'Settings'}
           </h2>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -102,11 +99,11 @@ export function Dashboard({ userProfile, mealPlan }: DashboardProps) {
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setActiveView('profile')}>
                 <User className="mr-2 h-4 w-4" />
                 <span>Profile</span>
               </DropdownMenuItem>
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setActiveView('settings')}>
                 <Settings className="mr-2 h-4 w-4" />
                 <span>Settings</span>
               </DropdownMenuItem>
@@ -125,8 +122,31 @@ export function Dashboard({ userProfile, mealPlan }: DashboardProps) {
           )}
           {activeView === 'shoppingList' && <ShoppingList mealPlan={mealPlan} />}
           {activeView === 'progress' && <ProgressTracker />}
+          {activeView === 'profile' && <ProfilePage userProfile={userProfile} />}
+          {activeView === 'settings' && <SettingsPage />}
         </main>
       </SidebarInset>
     </SidebarProvider>
+  );
+}
+
+function ProfilePage({ userProfile }: { userProfile: UserProfile }) {
+  return (
+    <div className="w-full max-w-4xl mx-auto">
+        <OnboardingForm 
+          onSubmit={() => {}} 
+          initialValues={userProfile}
+          isEditing={true}
+        />
+    </div>
+  );
+}
+
+function SettingsPage() {
+  return (
+    <div>
+      <h3 className="text-2xl font-bold">Settings</h3>
+      <p>Manage your account settings here.</p>
+    </div>
   );
 }
